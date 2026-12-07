@@ -188,7 +188,7 @@ in
           };
 
           secretForAuthelia = lib.mkOption {
-            description = "OIDC shared secret. Content must be the same as `secretFile` option.";
+            description = "Authelia's verification value for the same secret. Prefer a PBKDF2-SHA512 hash of the plaintext secret.";
             type = shb.contracts.secret.mkRequester {
               mode = "0400";
               owner = "authelia";
