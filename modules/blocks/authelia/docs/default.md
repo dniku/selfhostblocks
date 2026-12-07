@@ -141,6 +141,14 @@ For example using the [Homepage](services-homepage.html) service:
 }
 ```
 
+## OIDC client secrets {#blocks-authelia-oidc-secrets}
+
+The application receives the plaintext OIDC client secret. Authelia's `client_secret` should contain a verification hash of that same secret; prefer PBKDF2-SHA512, following [Authelia's client secret generation instructions](https://www.authelia.com/integration/openid-connect/frequently-asked-questions/#how-do-i-generate-a-client-identifier-or-client-secret). This applies to all OIDC clients using `client_secret_basic` or `client_secret_post` authentication.
+
+Store the plaintext and its hash under separate SOPS keys, as shown below. The application's secret file must be readable by its service user, and the verification file by Authelia's user. The two files represent the same secret but contain different values. SOPS' `settings.key` selects an existing value; it does not hash it.
+
+For an existing client, hash its current plaintext interactively with `nix run nixpkgs#authelia -- crypto hash generate pbkdf2 --variant sha512`, then store the resulting digest in the Authelia key. Keep the application's plaintext unchanged. SHB loads the supplied values without automatically converting plaintext to a hash. Authelia still accepts legacy plaintext client secrets, but that format is deprecated.
+
 ## SHB OIDC integration {#blocks-authelia-shb-oidc}
 
 For services [provided by SelfHostBlocks][services] that handle [OIDC integration][OIDC],
@@ -156,23 +164,18 @@ shb.<service>.sso = {
   enable = true;
   endpoint = "https://${config.shb.authelia.subdomain}.${config.shb.authelia.domain}";
 
-  secret.result = config.shb.sops.secret."<service>/sso/secret".result;
-  secretForAuthelia.result = config.shb.sops.secret."<service>/sso/secretForAuthelia".result;
+  sharedSecret.result = config.shb.sops.secret."<service>/sso/secret".result;
+  sharedSecretForAuthelia.result = config.shb.sops.secret."<service>/sso/secretForAuthelia".result;
 };
 
-shb.sops.secret."<service>/sso/secret".request = config.shb.<service>.sso.secret.request;
+shb.sops.secret."<service>/sso/secret".request = config.shb.<service>.sso.sharedSecret.request;
 shb.sops.secret."<service>/sso/secretForAuthelia" = {
-  request = config.shb.<service>.sso.secretForAuthelia.request;
-  settings.key = "<service>/sso/secret";
+  request = config.shb.<service>.sso.sharedSecretForAuthelia.request;
+  settings.key = "<service>/sso/secretForAuthelia";
 };
 ```
 
-To share a secret between the service and Authelia,
-we generate a secret with `nix run nixpkgs#openssl -- rand -hex 64` under `<service>/sso/secret`
-then we ask Sops to use the same password for `<service>/sso/secretForAuthelia`
-thanks to the `settings.key` option.
-The difference between both secrets is one if owned by the `authelia` user
-while the other is owned by the user of the `<service`> we are configuring.
+Store the application's plaintext at `<service>/sso/secret` and its hash at `<service>/sso/secretForAuthelia`, following [OIDC client secrets](#blocks-authelia-oidc-secrets). Consult the service's documentation for its exact option names; Nextcloud uses `apps.sso.secret` and `apps.sso.secretForAuthelia`.
 
 ## OIDC Integration {#blocks-authelia-oidc}
 
@@ -183,7 +186,7 @@ the necessary configuration is:
 shb.authelia.oidcClients = [
   {
     client_id = "<service>";
-    client_secret.source = config.shb.sops.secret."<service>/sso/secretForAuthelia".response.path;
+    client_secret.source = config.shb.sops.secret."<service>/sso/secretForAuthelia".result.path;
     scopes = [ "openid" "email" "profile" ];
     redirect_uris = [
       "<provided by service documentation>"
@@ -196,12 +199,11 @@ shb.sops.secret."<service>/sso/secret".request = {
 };
 shb.sops.secret."<service>/sso/secretForAuthelia" = {
   request.owner = "authelia";
-  settings.key = "<service>/sso/secret";
+  settings.key = "<service>/sso/secretForAuthelia";
 };
 ```
 
-As in the previous section, we create a shared secret using Sops'
-`settings.key` option.
+As in the previous section, store the application's plaintext and Authelia's verification hash under separate SOPS keys.
 
 The configuration for the service itself is much dependent on the service itself.
 For example for [open-webui][], the configuration looks like so:
@@ -228,7 +230,7 @@ services.open-webui.environment = {
 shb.authelia.oidcClients = [
   {
     client_id = "open-webui";
-    client_secret.source = config.shb.sops.secret."open-webui/sso/secretForAuthelia".response.path;
+    client_secret.source = config.shb.sops.secret."open-webui/sso/secretForAuthelia".result.path;
     scopes = [ "openid" "email" "profile" ];
     redirect_uris = [
       "<provided by service documentation>"
@@ -241,7 +243,7 @@ shb.sops.secret."open-webui/sso/secret".request = {
 };
 shb.sops.secret."open-webui/sso/secretForAuthelia" = {
   request.owner = "authelia";
-  settings.key = "open-webui/sso/secret";
+  settings.key = "open-webui/sso/secretForAuthelia";
 };
 ```
 

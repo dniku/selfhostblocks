@@ -305,15 +305,11 @@ shb.nextcloud.apps.sso = {
 shb.sops.secret."nextcloud/sso/secret".request = config.shb.nextcloud.apps.sso.secret.request;
 shb.sops.secret."nextcloud/sso/secretForAuthelia" = {
   request = config.shb.nextcloud.apps.sso.secretForAuthelia.request;
-  settings.key = "nextcloud/sso/secret";
+  settings.key = "nextcloud/sso/secretForAuthelia";
 };
 ```
 
-The SSO secret must be shared between `shb.authelia` and `shb.nextcloud`,
-to do that with SOPS we use the `key` option so that both
-`sops.secrets."nextcloud/sso/secret"`
-and `sops.secrets."nextcloud/sso/secretForAuthelia"`
-secrets have the same content.
+Nextcloud receives the plaintext OIDC client secret stored at the SOPS key `nextcloud/sso/secret`. Store its verification hash at `nextcloud/sso/secretForAuthelia` for Authelia, following the shared [OIDC client secret guidance](blocks-authelia.html#blocks-authelia-oidc-secrets).
 
 The LDAP [user group](#services-nextcloudserver-options-shb.nextcloud.apps.ldap.userGroup) and [admin group](#services-nextcloudserver-options-shb.nextcloud.apps.sso.adminGroup) are created automatically.
 Add your user to one or both by going to `http://ldap.example.com`,

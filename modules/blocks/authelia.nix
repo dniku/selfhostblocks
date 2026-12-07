@@ -200,7 +200,7 @@ in
             client_secret = lib.mkOption {
               type = shb.secretFileType;
               description = ''
-                File containing the shared secret with the OIDC client.
+                File containing Authelia's verification value for the OIDC client's plaintext secret. Prefer a PBKDF2-SHA512 hash; see [OIDC client secrets](blocks-authelia.html#blocks-authelia-oidc-secrets).
 
                 Generate with:
 
@@ -212,6 +212,8 @@ in
                     --random.length 72 \
                     --random.charset rfc3986
                 ```
+
+                Supply the generated plaintext password to the application and store the digest in this file.
               '';
             };
 

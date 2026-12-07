@@ -49,8 +49,8 @@ The following snippet assumes a few blocks have been setup already:
       enable = true;
       authEndpoint = "https://${config.shb.authelia.subdomain}.${config.shb.authelia.domain}";
 
-      sharedSecret.result = config.shb.sops.secret.oidcSecret.result;
-      sharedSecretForAuthelia.result = config.shb.sops.secret.oidcAutheliaSecret.result;
+      sharedSecret.result = config.shb.sops.secret."karakeep/oidcSecret".result;
+      sharedSecretForAuthelia.result = config.shb.sops.secret."karakeep/oidcAutheliaSecret".result;
     };
   };
 
@@ -58,12 +58,14 @@ The following snippet assumes a few blocks have been setup already:
   shb.sops.secret."karakeep/oidcSecret".request = config.shb.karakeep.sso.sharedSecret.request;
   shb.sops.secret."karakeep/oidcAutheliaSecret" = {
     request = config.shb.karakeep.sso.sharedSecretForAuthelia.request;
-    settings.key = "karakeep/oidcSecret";
+    settings.key = "karakeep/oidcAutheliaSecret";
   };
 }
 ```
 
 Secrets can be randomly generated with `nix run nixpkgs#openssl -- rand -hex 64`.
+
+Store the plaintext OIDC client secret at `karakeep/oidcSecret` and its verification hash at `karakeep/oidcAutheliaSecret`, following the shared [OIDC client secret guidance](blocks-authelia.html#blocks-authelia-oidc-secrets).
 
 The [user](#services-open-webui-options-shb.open-webui.ldap.userGroup)
 and [admin](#services-open-webui-options-shb.open-webui.ldap.adminGroup)

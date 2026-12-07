@@ -36,15 +36,12 @@ shb.audiobookshelf.sso = {
   enable = true;
   endpoint = "https://${config.shb.authelia.subdomain}.${config.shb.authelia.domain}";
 
-  secretFile = <path/to/oidcJellyfinSharedSecret>;
-  secretFileForAuthelia = <path/to/oidcJellyfinSharedSecret>;
+  sharedSecret.result.path = "/run/secrets/audiobookshelf-oidc-plaintext";
+  sharedSecretForAuthelia.result.path = "/run/secrets/audiobookshelf-oidc-hash";
 };
 ```
 
-The `shb.audiobookshelf.sso.secretFile` and `shb.audiobookshelf.sso.secretFileForAuthelia` options
-must have the same content. The former is a file that must be owned by the `audiobookshelf` user while
-the latter must be owned by the `authelia` user. I want to avoid needing to define the same secret
-twice with a future secrets SHB block.
+Supply the plaintext OIDC client secret through `shb.audiobookshelf.sso.sharedSecret` and its verification hash through `sharedSecretForAuthelia`, following the shared [OIDC client secret guidance](blocks-authelia.html#blocks-authelia-oidc-secrets). Provision each file for its respective service user using the secret requests.
 
 In the Audiobookshelf app, you can now log in with your Audiobookshelf root user and go to
 "Settings->Authentication", and then enable "OpenID Connect Authentication" and enter your

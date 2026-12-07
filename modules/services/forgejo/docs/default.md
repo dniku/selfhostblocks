@@ -294,18 +294,15 @@ shb.forgejo.sso = {
   enable = true;
   endpoint = "https://${config.shb.authelia.subdomain}.${config.shb.authelia.domain}";
 
-  secretFile = <path/to/oidcForgejoSharedSecret>;
-  secretFileForAuthelia = <path/to/oidcForgejoSharedSecret>;
+  sharedSecret.result.path = "/run/secrets/forgejo-oidc-plaintext";
+  sharedSecretForAuthelia.result.path = "/run/secrets/forgejo-oidc-hash";
 };
 ```
 
 Passing the `ssl` option will auto-configure nginx to force SSL connections with the given
 certificate.
 
-The `shb.forgejo.sso.secretFile` and `shb.forgejo.sso.secretFileForAuthelia` options
-must have the same content. The former is a file that must be owned by the `forgejo` user while
-the latter must be owned by the `authelia` user. I want to avoid needing to define the same secret
-twice with a future secrets SHB block.
+Supply the plaintext OIDC client secret through `shb.forgejo.sso.sharedSecret` and its verification hash through `sharedSecretForAuthelia`, following the shared [OIDC client secret guidance](blocks-authelia.html#blocks-authelia-oidc-secrets). Provision the respective files for the `forgejo` and `authelia` users.
 
 ### SMTP {#services-forgejo-usage-smtp}
 

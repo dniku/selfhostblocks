@@ -56,6 +56,9 @@
   "blocks-authelia-oidc": [
     "blocks-authelia.html#blocks-authelia-oidc"
   ],
+  "blocks-authelia-oidc-secrets": [
+    "blocks-authelia.html#blocks-authelia-oidc-secrets"
+  ],
   "blocks-authelia-options": [
     "blocks-authelia.html#blocks-authelia-options"
   ],

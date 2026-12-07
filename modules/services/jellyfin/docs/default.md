@@ -67,7 +67,7 @@ shb.sops.secret."jellyfin/ldap/adminPassword".request = config.shb.jellyfin.ldap
 shb.sops.secret."jellyfin/sso_secret".request = config.shb.jellyfin.sso.sharedSecret.request;
 shb.sops.secret."jellyfin/authelia/sso_secret" = {
   request = config.shb.jellyfin.sso.sharedSecretForAuthelia.request;
-  settings.key = "jellyfin/sso_secret";
+  settings.key = "jellyfin/authelia/sso_secret";
 };
 ```
 
@@ -77,10 +77,7 @@ The [user](#services-jellyfin-options-shb.jellyfin.ldap.userGroup)
 and [admin](#services-jellyfin-options-shb.jellyfin.ldap.adminGroup)
 LDAP groups are created automatically.
 
-The `shb.jellyfin.sso.secretFile` and `shb.jellyfin.sso.secretFileForAuthelia` options
-must have the same content. The former is a file that must be owned by the `jellyfin` user while
-the latter must be owned by the `authelia` user. I want to avoid needing to define the same secret
-twice with a future secrets SHB block.
+Store the plaintext OIDC client secret at `jellyfin/sso_secret` and its verification hash at `jellyfin/authelia/sso_secret`, following the shared [OIDC client secret guidance](blocks-authelia.html#blocks-authelia-oidc-secrets). The secret requests give each service access to its respective file.
 
 ### LDAP and SSO {#services-jellyfin-sso}
 
