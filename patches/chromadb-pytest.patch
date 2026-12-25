@@ -1,0 +1,18 @@
+--- a/pkgs/development/python-modules/chromadb/default.nix
++++ b/pkgs/development/python-modules/chromadb/default.nix
+@@ -93,2 +93,6 @@
+     ''
++      # The collection hook only adds region labels to test names. It writes
++      # pytest's removed private _nodeid attribute before any tests can run.
++      sed -i '/^def pytest_itemcollected(/,/^$/d' chromadb/test/conftest.py
++
+       substituteInPlace pyproject.toml \
+@@ -269,5 +273,5 @@
+     # ValueError: Could not connect to a Chroma server.
+-    "chromadb/test/property/test_add_mcmr.py::test_add_small[single-region]"
+-    "chromadb/test/property/test_add_mcmr.py::test_add_medium[single-region]"
+-    "chromadb/test/property/test_add_mcmr.py::test_add_large[single-region]"
++    "chromadb/test/property/test_add_mcmr.py::test_add_small"
++    "chromadb/test/property/test_add_mcmr.py::test_add_medium"
++    "chromadb/test/property/test_add_mcmr.py::test_add_large"
+   ];

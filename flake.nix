@@ -35,6 +35,29 @@
             ./patches/lldap.patch
             ./patches/0001-nixos-borgbackup-add-option-to-override-state-direct.patch
             ./patches/0001-prometheus-immich-exporter-init-at-3.0.2.patch
+            # Retire when Nixpkgs checks the GTK build as deluge and the exporter metadata matches its tag.
+            # https://github.com/NixOS/nixpkgs/pull/586294
+            # https://github.com/ibizaman/deluge_exporter/blob/8d446c8cba4a324aa052e66c115121b23adc970f/setup.py#L6-L8
+            (
+              assert nixpkgs.legacyPackages.${system}.deluge.pname == "deluge-gtk";
+              assert nixpkgs.legacyPackages.${system}.prometheus-deluge-exporter.version == "2.4.1";
+              ./patches/deluge-metadata.patch
+            )
+            # Remove once the instrumentation tests isolate FastAPI's native spans
+            # and the SQLAlchemy instrumentor accepts SQLAlchemy 2.1.
+            # https://github.com/NixOS/nixpkgs/pull/607096
+            # https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5120
+            (
+              assert
+                nixpkgs.legacyPackages.${system}.python3Packages.opentelemetry-instrumentation.version == "0.64b0";
+              ./patches/opentelemetry-instrumentation.patch
+            )
+            # Remove when Chroma stops rewriting pytest's private test IDs.
+            # https://github.com/chroma-core/chroma/blob/11f3c7435e71024aa0a2b53710a28d3289d922d1/chromadb/test/conftest.py#L1036-L1047
+            (
+              assert nixpkgs.legacyPackages.${system}.python3Packages.chromadb.version == "1.5.9";
+              ./patches/chromadb-pytest.patch
+            )
 
             # Leaving commented out as an example.
             # (originPkgs.fetchpatch {

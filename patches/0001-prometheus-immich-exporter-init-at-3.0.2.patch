@@ -94,7 +94,7 @@ index 000000000000..ee62d522bf28
 +}:
 +
 +python3Packages.buildPythonApplication (finalAttrs: {
-+  pname = "immich-exporter";
++  pname = "immich-prometheus-exporter";
 +  version = "3.0.2";
 +  pyproject = true;
 +

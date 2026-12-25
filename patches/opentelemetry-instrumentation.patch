@@ -1,0 +1,19 @@
+--- a/pkgs/development/python-modules/opentelemetry-instrumentation-fastapi/default.nix
++++ b/pkgs/development/python-modules/opentelemetry-instrumentation-fastapi/default.nix
+@@ -41 +41,7 @@
++  # Only the instrumentation under test should emit spans in these fixtures.
++  postPatch = ''
++    substituteInPlace tests/test_fastapi_instrumentation.py \
++      --replace-fail 'fastapi.FastAPI()' 'fastapi.FastAPI(telemetry={"tracing": False})'
++  '';
++
+   pythonImportsCheck = [ "opentelemetry.instrumentation.fastapi" ];
+--- a/pkgs/development/python-modules/opentelemetry-instrumentation-sqlalchemy/default.nix
++++ b/pkgs/development/python-modules/opentelemetry-instrumentation-sqlalchemy/default.nix
+@@ -43 +43,6 @@
++  postPatch = ''
++    substituteInPlace pyproject.toml src/opentelemetry/instrumentation/sqlalchemy/package.py \
++      --replace-fail 'sqlalchemy >= 1.0.0, < 2.1.0' 'sqlalchemy >= 1.0.0, < 2.2.0'
++  '';
++
+   pythonImportsCheck = [ "opentelemetry.instrumentation.sqlalchemy" ];

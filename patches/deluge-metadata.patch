@@ -1,0 +1,15 @@
+--- a/pkgs/applications/networking/p2p/deluge/default.nix
++++ b/pkgs/applications/networking/p2p/deluge/default.nix
+@@ -127,3 +127,3 @@
+   deluge-gtk = generic {
+-    pname = "deluge-gtk";
++    pname = "deluge";
+     withGUI = true;
+--- a/pkgs/by-name/pr/prometheus-deluge-exporter/package.nix
++++ b/pkgs/by-name/pr/prometheus-deluge-exporter/package.nix
+@@ -22 +22,5 @@
++  postPatch = ''
++    substituteInPlace setup.py --replace-fail "version='2.4.0'" "version='${version}'"
++  '';
++
+   build-system = with python3.pkgs; [ setuptools ];

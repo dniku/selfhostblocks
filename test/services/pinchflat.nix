@@ -221,7 +221,7 @@ in
             "page.get_by_role('button', name='Looks good, continue').click()"
             "expect(page.get_by_role('heading', name='Welcome to Pinchflat-NGX', level=1)).not_to_be_visible()"
             "page.goto('http://p.example.com/sources')"
-            "expect(page.get_by_role('link', name='Migration source', exact=True)).to_be_visible()"
+            "expect(page.get_by_role('link', name='Open source Migration source', exact=True)).to_be_visible()"
           ];
         }
       ];

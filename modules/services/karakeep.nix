@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   shb,
   ...
 }:
@@ -186,6 +187,19 @@ in
         services.karakeep = {
           enable = true;
           meilisearch.enable = true;
+
+          # Drop this override once Nixpkgs stops pinning Karakeep to insecure pnpm 11.27.0.
+          # https://github.com/NixOS/nixpkgs/blob/cdaea047fcab9e534ffff5011e32872ec500665d/pkgs/development/tools/pnpm/default.nix#L52-L62
+          # Newer pnpm changes the dependency archive: https://github.com/NixOS/nixpkgs/pull/604673#issuecomment-7887231461
+          package = lib.mkIf (lib.functionArgs pkgs.karakeep.override ? pnpm_11_27_0) (
+            lib.mkDefault (
+              (pkgs.karakeep.override { pnpm_11_27_0 = pkgs.pnpm_11; }).overrideAttrs (old: {
+                pnpmDeps = old.pnpmDeps.override {
+                  hash = "sha256-B66ta91nInnrmR9OIzdx2gPsb0gMvaMkKtXa9PcDWWw=";
+                };
+              })
+            )
+          );
 
           extraEnvironment = {
             PORT = toString cfg.port;

@@ -160,7 +160,7 @@ let
         browser = "firefox";
         startUrl = "${config.test.proto}://${config.test.fqdn}";
         usernameFieldLabelRegex = "[Ee]mail";
-        loginButtonNameRegex = "Login";
+        loginButtonNameRegex = "^Login$";
         testLoginWith = [
           {
             username = adminEmail;
